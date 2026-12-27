@@ -1,0 +1,24 @@
+ARO — Third-Party Licenses and Attributions
+=============================================
+
+ARO combines original work with code and architectural patterns copied or
+adapted from the following MIT-licensed upstream projects:
+
+1. Hermes Agent (https://github.com/NousResearch/hermes-agent)
+   MIT License
+   Copyright (c) 2025 Nous Research
+   Note: Per Nous Research's Third-Party Credentials and Fork Notice, ARO does
+   not include or reuse Nous Research's Google Cloud OAuth Client ID.
+
+2. OpenClaw (https://github.com/openclaw/openclaw)
+   MIT License
+   Copyright (c) 2026 OpenClaw Foundation
+
+3. Agent Zero (https://github.com/agent0ai/agent-zero)
+   MIT License
+   Copyright (c) 2025 Agent Zero, s.r.o
+
+Each upstream MIT License grants permission, free of charge, to use, copy,
+modify, merge, publish, distribute, sublicense, and/or sell copies of the
+Software, provided the copyright notice and permission notice are included in
+all copies or substantial portions of the Software.

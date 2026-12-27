@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: aro-gateway
+    runtime: docker
+    dockerfilePath: ./Dockerfile.render
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: ARO_HOME
+        value: /agent
+      - key: ARO_HOST
+        value: 0.0.0.0
+      - key: ARO_PORT
+        value: "10000"
+      - key: ARO_GATEWAY_TOKEN
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_OWNER_CHAT_ID
+        value: "9170561451"
+      - key: GROQ_API_KEY
+        sync: false

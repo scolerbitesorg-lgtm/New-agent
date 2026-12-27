@@ -1,0 +1,16 @@
+{
+  "name": "aro-gateway",
+  "version": "0.1.0",
+  "description": "OpenClaw-style Node.js/TypeScript Gateway for ARO",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.ts",
+    "dev": "node --watch src/index.ts",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}

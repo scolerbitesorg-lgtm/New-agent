@@ -1,0 +1,7 @@
+# Core runs on Python 3.10+ stdlib out-of-the-box (Termux & minimal setups).
+# Install these optional packages on your Linux server for full Chromium & crypto acceleration:
+playwright>=1.48.0
+cryptography>=43.0.0
+httpx>=0.27.0
+psutil>=6.0.0
+pypdf>=5.0.0

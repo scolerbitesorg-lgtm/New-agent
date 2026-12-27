@@ -1,0 +1,24 @@
+# Render deployment image: ARO gateway (Node) + ARO core (Python). No browser deps.
+FROM node:24-bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      python3 python3-pip python3-venv git curl ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /opt/aro
+COPY . /opt/aro
+
+RUN pip3 install --no-cache-dir --break-system-packages \
+      httpx cryptography psutil pypdf \
+  && mkdir -p /agent/skills /agent/skills_vault /agent/memory /agent/tasks /agent/vault \
+              /agent/logs /agent/code /agent/profiles /agent/artifacts \
+  && chmod +x /opt/aro/aro
+
+ENV ARO_HOME=/agent \
+    ARO_HOST=0.0.0.0 \
+    ARO_PORT=10000 \
+    PYTHONUNBUFFERED=1
+
+EXPOSE 10000
+
+CMD ["node", "--experimental-strip-types", "gateway/src/index.ts"]

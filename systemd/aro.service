@@ -1,0 +1,18 @@
+[Unit]
+Description=ARO Universal Autonomous Agent Gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/aro
+EnvironmentFile=/opt/aro/.env
+Environment=ARO_HOME=/agent
+ExecStart=/opt/aro/aro start
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

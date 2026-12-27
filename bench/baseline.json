@@ -1,0 +1,8 @@
+{
+  "suite": "wiring-regression-scripted-router",
+  "measures_model_quality": false,
+  "note": "Wiring regression (scripted router) ONLY — does NOT measure model quality. Use `aro bench --live` for model quality.",
+  "tasks": 40,
+  "min_pass_rate_pct": 95.0,
+  "recorded_at": "2026-12-20"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "aro-agent",
+  "version": "0.1.0",
+  "description": "ARO — Autonomous Resilient Operator (Node.js Gateway + Python Core + Web UI)",
+  "license": "MIT",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "build": "node --check server.mjs && node --check webui/app.js && node --check webui/render.js && node --check gateway/src/index.ts",
+    "lint": "node --check server.mjs && node --check webui/app.js && node --check webui/render.js && node --check gateway/src/index.ts && node --check gateway/src/channels.ts && node --check gateway/src/channels_extra.ts && node --check gateway/src/channel_sdk.ts && node --check gateway/src/core_client.ts && node --check gateway/src/cron.ts && node --check gateway/src/telegram.ts && node --check gateway/src/webhook_auth.ts && node --check gateway/src/ws.ts",
+    "test": "node --test tests/*.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

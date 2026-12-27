@@ -1,0 +1,9 @@
+{
+  "name": "ARO — Autonomous Resilient Operator",
+  "short_name": "ARO",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0f14",
+  "theme_color": "#0b0f14",
+  "description": "Personal autonomous AI operator (local-first, authenticated loopback gateway)."
+}

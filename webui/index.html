@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Max — Personal AI Agent</title>
+  <meta name="description" content="Max is Aarav Malik's autonomous AI agent workspace with chat, live browser preview, self-inventory, versioned prompt, and encrypted provider vault." />
+  <meta property="og:title" content="Max — Personal AI Agent" />
+  <meta property="og:description" content="Autonomous AI agent chat workspace with live tool execution, browser preview, dynamic providers, and tamper-evident audit trail." />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#0e1014" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="mobile-backdrop" class="backdrop"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Conversations and navigation">
+      <div class="sidebar-top">
+        <div class="brand-row">
+          <div class="brand-wordmark">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#eceff4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19V5l8 7 8-7v14" />
+              </svg>
+            </span>
+            <span>Max</span>
+          </div>
+          <button type="button" id="btn-sidebar-close" class="icon-btn" title="Collapse sidebar" aria-label="Collapse sidebar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <line x1="9" y1="4" x2="9" y2="20" />
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" id="btn-new-chat" class="new-chat-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>New chat</span>
+        </button>
+      </div>
+
+      <div class="search-wrap">
+        <input id="task-search" class="search-input" type="search" placeholder="Search conversations..." autocomplete="off" />
+      </div>
+
+      <div class="sidebar-section-label">Recent tasks</div>
+      <ul id="history-list" class="history-list"></ul>
+
+      <nav class="sidebar-nav" aria-label="Workspace sections">
+        <button type="button" class="nav-btn" data-open-drawer="max">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v4l2.5 2.5" />
+          </svg>
+          <span>Max Brain</span>
+        </button>
+        <button type="button" class="nav-btn" data-open-drawer="browser">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <line x1="3" y1="9" x2="21" y2="9" />
+          </svg>
+          <span>Browser Preview</span>
+        </button>
+        <button type="button" class="nav-btn" data-open-drawer="providers">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+          </svg>
+          <span>Models &amp; Vault</span>
+        </button>
+        <button type="button" class="nav-btn" data-open-drawer="config">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+          </svg>
+          <span>Skills &amp; Config</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="conn-status">
+          <span class="conn-dot" id="ws-dot"></span>
+          <span id="ws-label">Connecting</span>
+        </span>
+        <span id="active-provider-hint" class="muted mono">Max</span>
+      </div>
+    </aside>
+
+    <!-- Main Chat Stage -->
+    <main class="chat-main">
+      <header class="chat-header">
+        <div class="header-left">
+          <button type="button" id="btn-sidebar-open" class="icon-btn" title="Toggle sidebar" aria-label="Toggle sidebar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <span id="chat-title" class="header-title">New conversation</span>
+        </div>
+
+        <div class="header-right">
+          <button type="button" id="btn-refresh" class="header-btn" title="Refresh status">Refresh</button>
+          <button type="button" id="btn-toggle-drawer" class="header-btn">Workspace</button>
+        </div>
+      </header>
+
+      <!-- Auth Banner (hidden until 401) -->
+      <form id="auth-banner" class="banner auth hidden">
+        <span>Enter <code>ARO_GATEWAY_TOKEN</code> to unlock Max:</span>
+        <input id="auth-token-input" type="password" placeholder="Gateway token" autocomplete="current-password" />
+        <button type="submit" class="btn primary">Sign in</button>
+        <span id="auth-error" class="muted"></span>
+      </form>
+
+      <!-- Approval Banner (hidden until approval_request) -->
+      <div id="approval-banner" class="banner approval hidden"></div>
+
+      <!-- Chat Stream -->
+      <div id="chat-scroll" class="chat-scroll">
+        <div id="chat-column" class="chat-column">
+          <section id="empty-state" class="empty-state">
+            <h1 class="empty-heading">What should we finish today?</h1>
+            <p class="empty-sub">Ask in English or Hinglish. Max plans, runs real tools, verifies proof, and logs every action.</p>
+            <div class="starter-grid">
+              <button type="button" class="starter-card" data-prompt="Apna self_inventory check karo aur batao abhi kaunse tools, providers aur capabilities ready hain.">
+                <span class="starter-title">Check my capabilities</span>
+                <span class="starter-desc">Inspect live tools, NVIDIA/LLM routes, memory and health.</span>
+              </button>
+              <button type="button" class="starter-card" data-prompt="Ek clean Python script likho jo workspace me folder summary report banaye aur verify karo.">
+                <span class="starter-title">Write &amp; verify code</span>
+                <span class="starter-desc">Create scripts, run tests, and return checked proof.</span>
+              </button>
+              <button type="button" class="starter-card" data-prompt="Web research karke latest details source links ke saath summarize karo: ">
+                <span class="starter-title">Research with sources</span>
+                <span class="starter-desc">Gather real findings with traceable source links.</span>
+              </button>
+            </div>
+          </section>
+          <div id="stream" style="display:flex;flex-direction:column;gap:22px;"></div>
+        </div>
+      </div>
+
+      <!-- Composer -->
+      <div class="composer-area">
+        <div class="composer-inner">
+          <div id="reply-to-bar" class="reply-bar hidden">
+            <span>Replying to: <strong id="reply-to-text"></strong></span>
+            <button type="button" id="reply-to-clear" class="btn">Clear</button>
+          </div>
+
+          <form id="goal-form" class="composer-box">
+            <textarea
+              id="goal-input"
+              class="composer-input"
+              rows="1"
+              placeholder="Message Max (English or Hinglish)..."
+              autocomplete="off"
+            ></textarea>
+            <div class="composer-bar">
+              <div class="composer-left">
+                <button type="button" id="btn-voice" class="icon-btn" title="Voice input (Hindi/English)" aria-label="Voice input">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" />
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                    <line x1="12" y1="19" x2="12" y2="22" />
+                  </svg>
+                </button>
+                <span class="composer-hint">Enter to send · Shift+Enter for newline</span>
+              </div>
+              <div class="composer-right">
+                <button type="button" id="btn-stop" class="send-btn stop hidden">Stop</button>
+                <button type="submit" id="btn-send" class="send-btn">Send</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <!-- Collapsible Right Workspace Drawer -->
+    <aside id="drawer" class="drawer closed" aria-label="Workspace inspector">
+      <div class="drawer-header">
+        <span class="drawer-title">Workspace</span>
+        <button type="button" id="btn-drawer-close" class="icon-btn" title="Close panel" aria-label="Close panel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-tabs" role="tablist">
+        <button type="button" class="drawer-tab active" data-right="activity">Activity</button>
+        <button type="button" class="drawer-tab" data-right="max">Max</button>
+        <button type="button" class="drawer-tab" data-right="browser">Browser</button>
+        <button type="button" class="drawer-tab" data-right="providers">Models</button>
+        <button type="button" class="drawer-tab" data-right="config">Config</button>
+      </div>
+
+      <div class="drawer-body">
+        <!-- Activity (System metrics, Terminal, Lenses, Blackboard) -->
+        <section class="right-pane active" id="right-activity">
+          <div id="top-metrics" class="metrics-row">
+            <span>RAM: --</span>
+            <span>Disk: --</span>
+            <span>Browsers: 0/4</span>
+          </div>
+
+          <div class="pane-section-title">
+            <span>Runtime Log</span>
+            <button type="button" id="btn-clear-term" class="btn">Clear</button>
+          </div>
+          <pre id="terminal-out" class="terminal"></pre>
+
+          <div class="divider"></div>
+          <div class="pane-section-title"><span>Capability Lenses</span></div>
+          <ul class="list" id="lens-list"></ul>
+
+          <div class="pane-section-title"><span>Blackboard Evidence</span></div>
+          <ul class="list" id="blackboard-list"></ul>
+        </section>
+
+        <!-- Max Brain -->
+        <section class="right-pane" id="right-max">
+          <div class="pane-section-title">
+            <span>Self-Inventory</span>
+            <button type="button" id="btn-max-refresh" class="btn">Refresh</button>
+          </div>
+          <ul class="list" id="max-inventory"></ul>
+
+          <div class="divider"></div>
+          <div class="pane-section-title">
+            <span>Master Prompt</span>
+            <span id="max-prompt-version" class="muted mono">v--</span>
+          </div>
+          <textarea id="max-prompt-editor" rows="10" aria-label="Master Prompt editor"></textarea>
+          <input id="max-prompt-reason" placeholder="Reason for edit (logged in CHANGELOG)" />
+          <div class="btn-row">
+            <button type="button" id="btn-max-save-prompt" class="btn primary">Save Prompt</button>
+            <button type="button" id="btn-max-review" class="btn">Self-Review</button>
+            <button type="button" id="btn-max-dump" class="btn">Memory Dump</button>
+          </div>
+          <div id="max-status-msg" class="status-note"></div>
+
+          <div class="pane-section-title"><span>Self-Review Diagnostics</span></div>
+          <ul class="list" id="max-review"></ul>
+
+          <div class="divider"></div>
+          <div class="pane-section-title"><span>Self-Upgrade Controls</span></div>
+          <div class="btn-row">
+            <button type="button" id="btn-upgrade" class="btn">Self-Upgrade</button>
+            <button type="button" id="btn-rollback" class="btn danger">Rollback</button>
+          </div>
+
+          <div class="divider"></div>
+          <div class="pane-section-title"><span>Audit Trail</span></div>
+          <ul class="list" id="max-audit"></ul>
+        </section>
+
+        <!-- Browser Preview -->
+        <section class="right-pane" id="right-browser">
+          <div class="pane-section-title">
+            <span id="live-badge">Idle</span>
+            <span id="live-fps" class="muted mono">0 fps</span>
+            <button type="button" id="btn-takeover" class="btn">Takeover</button>
+          </div>
+          <div class="muted" id="browser-meta">No active browser session.</div>
+          <img id="browser-img" class="browser-img hidden" alt="Latest browser view" />
+          <ul class="list" id="browser-timeline"></ul>
+        </section>
+
+        <!-- Models & Encrypted Vault -->
+        <section class="right-pane" id="right-providers">
+          <div class="pane-section-title"><span>Add Dynamic Provider</span></div>
+          <p class="muted">API keys are encrypted in Vault and never shown again.</p>
+          <input id="max-prov-name" placeholder="Name (e.g. my-openai)" />
+          <input id="max-prov-url" placeholder="Base URL (https://...)" />
+          <input id="max-prov-model" placeholder="Model ID" />
+          <input id="max-prov-key" type="password" placeholder="API Key" />
+          <button type="button" id="btn-max-prov-add" class="btn primary">Add Provider</button>
+          <div id="prov-status-msg" class="status-note"></div>
+
+          <div class="pane-section-title"><span>Custom Providers</span></div>
+          <ul class="list" id="max-prov-list"></ul>
+
+          <div class="divider"></div>
+          <div class="pane-section-title"><span>Encrypted Vault</span></div>
+          <input id="vault-key" placeholder="Secret key (e.g. NVIDIA_API_KEY)" />
+          <input id="vault-val" type="password" placeholder="Secret value" />
+          <button type="button" id="btn-vault-set" class="btn">Store Secret</button>
+          <ul class="list" id="vault-list"></ul>
+
+          <div class="divider"></div>
+          <div class="pane-section-title"><span>Router Providers</span></div>
+          <ul class="list" id="provider-list"></ul>
+        </section>
+
+        <!-- Skills, Markdown Config, Cron & Channels -->
+        <section class="right-pane" id="right-config">
+          <div class="pane-section-title"><span>Markdown Config</span></div>
+          <select id="md-select" aria-label="Markdown config file">
+            <option value="SOUL.md">SOUL.md</option>
+            <option value="AGENTS.md">AGENTS.md</option>
+            <option value="USER.md">USER.md</option>
+            <option value="TOOLS.md">TOOLS.md</option>
+            <option value="MEMORY.md">MEMORY.md</option>
+          </select>
+          <textarea id="md-editor" rows="8" aria-label="Markdown config editor"></textarea>
+          <button type="button" id="btn-save-md" class="btn primary">Save Markdown</button>
+
+          <div class="divider"></div>
+          <div class="pane-section-title"><span>Skills</span></div>
+          <ul class="list" id="skill-list"></ul>
+
+          <div class="divider"></div>
+          <div class="pane-section-title"><span>Scheduled Tasks (Cron)</span></div>
+          <input id="cron-name" placeholder="Job name" />
+          <input id="cron-sec" type="number" value="3600" placeholder="Interval (sec)" />
+          <input id="cron-goal" placeholder="Autonomous goal..." />
+          <button type="button" id="btn-cron-add" class="btn">Add Cron Job</button>
+          <ul class="list" id="cron-list"></ul>
+
+          <div class="divider"></div>
+          <div class="pane-section-title"><span>Channels</span></div>
+          <ul class="list" id="channel-list"></ul>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <script src="/render.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

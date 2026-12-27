@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export PYTHONPATH="${ROOT_DIR}/core:${PYTHONPATH:-}"
+if [ -f "${ROOT_DIR}/.env" ]; then set -a; . "${ROOT_DIR}/.env"; set +a; fi
+
+cmd="${1:-start}"
+shift || true
+
+case "$cmd" in
+  start|gateway)
+    exec node "${ROOT_DIR}/gateway/src/index.ts" "$@"
+    ;;
+  chat|run|doctor|upgrade|rollback|bridge|project|skills|setup|update|import|tools|bot|mcp|mcp-serve|channels|bench|trace|models|undo|board|audit)
+    exec python3 -m aro_core.cli "$cmd" "$@"
+    ;;
+  test)
+    py_rc=0
+    js_rc=0
+    bench_rc=0
+    python3 -m unittest discover -s "${ROOT_DIR}/tests" -p "test_*.py" -v || py_rc=$?
+    node --test "${ROOT_DIR}/tests/"test_*.mjs || js_rc=$?
+    python3 "${ROOT_DIR}/bench/runner.py" --offline || bench_rc=$?
+    echo "=== ./aro test summary: python_rc=${py_rc} node_rc=${js_rc} bench_rc=${bench_rc} ==="
+    if [ "$py_rc" -ne 0 ] || [ "$js_rc" -ne 0 ] || [ "$bench_rc" -ne 0 ]; then
+      exit 1
+    fi
+    ;;
+  *)
+    echo "Usage: ./aro {start|chat|run <goal>|doctor|upgrade|rollback|mcp-serve|board|audit|test}"
+    exit 1
+    ;;
+esac
